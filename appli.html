@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Résidences Universitaires</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar {
+            transition: all 0.3s;
+        }
+        .sidebar.collapsed {
+            width: 70px;
+        }
+        .sidebar.collapsed .nav-text {
+            display: none;
+        }
+        .main-content {
+            transition: all 0.3s;
+        }
+        .sidebar.collapsed + .main-content {
+            margin-left: 70px;
+        }
+        .room-occupied {
+            background-color: #fee2e2;
+            border-left: 4px solid #ef4444;
+        }
+        .room-available {
+            background-color: #dcfce7;
+            border-left: 4px solid #22c55e;
+        }
+        .room-maintenance {
+            background-color: #fef9c3;
+            border-left: 4px solid #eab308;
+        }
+        .chart-container {
+            height: 300px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar bg-blue-800 text-white w-64 flex flex-col">
+            <div class="p-4 flex items-center justify-between border-b border-blue-700">
+                <div class="flex items-center">
+                    <i class="fas fa-home text-2xl mr-3"></i>
+                    <span class="nav-text font-bold text-xl">ResiManage</span>
+                </div>
+                <button id="toggleSidebar" class="text-white focus:outline-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto">
+                <div class="p-4">
+                    <div class="mb-6">
+                        <h3 class="text-xs uppercase text-blue-300 mb-2 nav-text">Gestion</h3>
+                        <ul>
+                            <li class="mb-1">
+                                <a href="Chambres" class="flex items-center p-2 rounded hover:bg-blue-700 active-nav">
+                                    <i class="fas fa-bed mr-3"></i>
+                                    <span class="nav-text">Chambres</span>
+                                </a>
+                            </li>
+                            <li class="mb-1">
+                                <a href="Résidents" class="flex items-center p-2 rounded hover:bg-blue-700">
+                                    <i class="fas fa-users mr-3"></i>
+                                    <span class="nav-text">Résidents</span>
+                                </a>
+                            </li>
+                            <li class="mb-1">
+                                <a href="Paiements" class="flex items-center p-2 rounded hover:bg-blue-700">
+                                    <i class="fas fa-money-bill-wave mr-3"></i>
+                                    <span class="nav-text">Paiements</span>
+                                </a>
+                            </li>
+                            <li class="mb-1">
+                                <a href="Restauration" class="flex items-center p-2 rounded hover:bg-blue-700">
+                                    <i class="fas fa-utensils mr-3"></i>
+                                    <span class="nav-text">Restauration</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-xs uppercase text-blue-300 mb-2 nav-text">Rapports</h3>
+                        <ul>
+                            <li class="mb-1">
+                                <a href="Statistiques" class="flex items-center p-2 rounded hover:bg-blue-700">
+                                    <i class="fas fa-chart-bar mr-3"></i>
+                                    <span class="nav-text">Statistiques</span>
+                                </a>
+                            </li>
+                            <li class="mb-1">
+                                <a href="Historique" class="flex items-center p-2 rounded hover:bg-blue-700">
+                                    <i class="fas fa-file-alt mr-3"></i>
+                                    <span class="nav-text">Historique</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xs uppercase text-blue-300 mb-2 nav-text">Administration</h3>
+                        <ul>
+                            <li class="mb-1">
+                                <a href="Paramètres" class="flex items-center p-2 rounded hover:bg-blue-700">
+                                    <i class="fas fa-cog mr-3"></i>
+                                    <span class="nav-text">Paramètres</span>
+                                </a>
+                            </li>
+                            <li class="mb-1">
+                                <a href="Administrateurs" class="flex items-center p-2 rounded hover:bg-blue-700">
+                                    <i class="fas fa-user-shield mr-3"></i>
+                                    <span class="nav-text">Administrateurs</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 border-t border-blue-700">
+                <div class="flex items-center">
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Profile" class="w-8 h-8 rounded-full mr-2">
+                    <div class="nav-text">
+                        <div class="text-sm">Admin User</div>
+                        <div class="text-xs text-blue-300">Administrateur</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content flex-1 overflow-y-auto ml-64">
+            <!-- Header -->
+            <header class="bg-white shadow-sm">
+                <div class="flex justify-between items-center p-4">
+                    <h1 class="text-2xl font-bold text-gray-800">Tableau de Bord</h1>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <input type="text" placeholder="Rechercher..." class="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        <button class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-bell text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Dashboard Content -->
+            <main class="p-6">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500">Chambres occupées</p>
+                                <h3 class="text-2xl font-bold">142</h3>
+                                <p class="text-sm text-gray-500">Sur 200</p>
+                            </div>
+                            <div class="bg-red-100 p-3 rounded-full">
+                                <i class="fas fa-bed text-red-500 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500">Résidents</p>
+                                <h3 class="text-2xl font-bold">156</h3>
+                                <p class="text-sm text-gray-500">+5 ce mois</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-full">
+                                <i class="fas fa-users text-blue-500 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500">Paiements ce mois</p>
+                                <h3 class="text-2xl font-bold">€12,450</h3>
+                                <p class="text-sm text-gray-500">85% payés</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-full">
+                                <i class="fas fa-euro-sign text-green-500 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500">Repas servis</p>
+                                <h3 class="text-2xl font-bold">1,245</h3>
+                                <p class="text-sm text-gray-500">Aujourd'hui</p>
+                            </div>
+                            <div class="bg-yellow-100 p-3 rounded-full">
+                                <i class="fas fa-utensils text-yellow-500 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Sections -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                    <!-- Rooms Status -->
+                    <div class="lg:col-span-2 bg-white rounded-lg shadow overflow-hidden">
+                        <div class="p-4 border-b flex justify-between items-center">
+                            <h2 class="text-lg font-semibold">État des Chambres</h2>
+                            <div class="flex space-x-2">
+                                <select class="border rounded px-2 py-1 text-sm">
+                                    <option>Tous les bâtiments</option>
+                                    <option>Bâtiment A</option>
+                                    <option>Bâtiment B</option>
+                                    <option>Bâtiment C</option>
+                                </select>
+                                <button class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700">
+                                    <i class="fas fa-plus mr-1"></i> Ajouter
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Chambre</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Bâtiment</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Résident</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr class="room-occupied">
+                                        <td class="px-6 py-4 whitespace-nowrap">A101</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">Bâtiment A</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Occupée</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">Jean Dupont</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <button class="text-blue-600 hover:text-blue-900 mr-2"><i class="fas fa-eye"></i></button>
+                                            <button class="text-yellow-600 hover:text-yellow-900 mr-2"><i class="fas fa-edit"></i></button>
+                                            <button class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="room-available">
+                                        <td class="px-6 py-4 whitespace-nowrap">A102</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">Bâtiment A</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Libre</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">-</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <button class="text-blue-600 hover:text-blue-900 mr-2"><i class="fas fa-eye"></i></button>
+                                            <button class="text-yellow-600 hover:text-yellow-900 mr-2"><i class="fas fa-edit"></i></button>
+                                            <button class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="room-maintenance">
+                                        <td class="px-6 py-4 whitespace-nowrap">B201</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">Bâtiment B</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">En réparation</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">-</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <button class="text-blue-600 hover:text-blue-900 mr-2"><i class="fas fa-eye"></i></button>
+                                            <button class="text-yellow-600 hover:text-yellow-900 mr-2"><i class="fas fa-edit"></i></button>
+                                            <button class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="room-occupied">
+                                        <td class="px-6 py-4 whitespace-nowrap">B202</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">Bâtiment B</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Occupée</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">Marie Lambert</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <button class="text-blue-600 hover:text-blue-900 mr-2"><i class="fas fa-eye"></i></button>
+                                            <button class="text-yellow-600 hover:text-yellow-900 mr-2"><i class="fas fa-edit"></i></button>
+                                            <button class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="room-available">
+                                        <td class="px-6 py-4 whitespace-nowrap">C301</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">Bâtiment C</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Libre</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">-</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <button class="text-blue-600 hover:text-blue-900 mr-2"><i class="fas fa-eye"></i></button>
+                                            <button class="text-yellow-600 hover:text-yellow-900 mr-2"><i class="fas fa-edit"></i></button>
+                                            <button class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="p-4 border-t flex justify-between items-center">
+                            <div class="text-sm text-gray-500">Affichage 1-5 sur 200 chambres</div>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 border rounded text-sm">Précédent</button>
+                                <button class="px-3 py-1 border rounded bg-blue-600 text-white text-sm">1</button>
+                                <button class="px-3 py-1 border rounded text-sm">2</button>
+                                <button class="px-3 py-1 border rounded text-sm">3</button>
+                                <button class="px-3 py-1 border rounded text-sm">Suivant</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions & Stats -->
+                    <div class="space-y-6">
+                        <!-- Quick Actions -->
+                        <div class="bg-white rounded-lg shadow overflow-hidden">
+                            <div class="p-4 border-b">
+                                <h2 class="text-lg font-semibold">Actions Rapides</h2>
+                            </div>
+                            <div class="p-4 grid grid-cols-2 gap-4">
+                                <button class="flex flex-col items-center justify-center p-4 border rounded-lg hover:bg-blue-50">
+                                    <div class="bg-blue-100 p-3 rounded-full mb-2">
+                                        <i class="fas fa-user-plus text-blue-500"></i>
+                                    </div>
+                                    <span class="text-sm">Nouveau Résident</span>
+                                </button>
+                                <button class="flex flex-col items-center justify-center p-4 border rounded-lg hover:bg-green-50">
+                                    <div class="bg-green-100 p-3 rounded-full mb-2">
+                                        <i class="fas fa-bed text-green-500"></i>
+                                    </div>
+                                    <span class="text-sm">Attribuer Chambre</span>
+                                </button>
+                                <button class="flex flex-col items-center justify-center p-4 border rounded-lg hover:bg-yellow-50">
+                                    <div class="bg-yellow-100 p-3 rounded-full mb-2">
+                                        <i class="fas fa-file-invoice-dollar text-yellow-500"></i>
+                                    </div>
+                                    <span class="text-sm">Générer Facture</span>
+                                </button>
+                                <button class="flex flex-col items-center justify-center p-4 border rounded-lg hover:bg-red-50">
+                                    <div class="bg-red-100 p-3 rounded-full mb-2">
+                                        <i class="fas fa-utensils text-red-500"></i>
+                                    </div>
+                                    <span class="text-sm">Gestion Repas</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Occupancy Stats -->
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h2 class="text-lg font-semibold mb-4">Taux d'Occupation</h2>
+                            <div class="chart-container">
+                                <canvas id="occupancyChart"></canvas>
+                            </div>
+                            <div class="mt-4 grid grid-cols-3 gap-4 text-center">
+                                <div>
+                                    <div class="text-2xl font-bold text-green-600">58</div>
+                                    <div class="text-xs text-gray-500">Chambres libres</div>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-bold text-red-600">142</div>
+                                    <div class="text-xs text-gray-500">Chambres occupées</div>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-bold text-yellow-600">71%</div>
+                                    <div class="text-xs text-gray-500">Taux d'occupation</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Residents -->
+                <div class="bg-white rounded-lg shadow overflow-hidden mb-6">
+                    <div class="p-4 border-b flex justify-between items-center">
+                        <h2 class="text-lg font-semibold">Derniers Résidents</h2>
+                        <button class="text-blue-600 hover:text-blue-800 text-sm">Voir tout</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Chambre</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date d'entrée</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut Paiement</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/32.jpg" alt="">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Thomas Martin</div>
+                                                <div class="text-sm text-gray-500">thomas.m@email.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">A101</div>
+                                        <div class="text-sm text-gray-500">Bâtiment A</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">15/09/2023</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">À jour</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        <button class="text-blue-600 hover:text-blue-900 mr-2"><i class="fas fa-eye"></i></button>
+                                        <button class="text-yellow-600 hover:text-yellow-900 mr-2"><i class="fas fa-edit"></i></button>
+                                        <button class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/women/44.jpg" alt="">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Sophie Leroy</div>
+                                                <div class="text-sm text-gray-500">sophie.l@email.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">B202</div>
+                                        <div class="text-sm text-gray-500">Bâtiment B</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">01/10/2023</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">En retard</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        <button class="text-blue-600 hover:text-blue-900 mr-2"><i class="fas fa-eye"></i></button>
+                                        <button class="text-yellow-600 hover:text-yellow-900 mr-2"><i class="fas fa-edit"></i></button>
+                                        <button class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/75.jpg" alt="">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Alexandre Dubois</div>
+                                                <div class="text-sm text-gray-500">alex.d@email.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">C302</div>
+                                        <div class="text-sm text-gray-500">Bâtiment C</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">20/10/2023</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">À jour</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        <button class="text-blue-600 hover:text-blue-900 mr-2"><i class="fas fa-eye"></i></button>
+                                        <button class="text-yellow-600 hover:text-yellow-900 mr-2"><i class="fas fa-edit"></i></button>
+                                        <button class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Payment Status -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h2 class="text-lg font-semibold mb-4">Statut des Paiements</h2>
+                        <div class="chart-container">
+                            <canvas id="paymentChart"></canvas>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <div class="text-2xl font-bold text-green-600">€12,450</div>
+                                <div class="text-xs text-gray-500">Payés</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-red-600">€2,150</div>
+                                <div class="text-xs text-gray-500">En retard</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-blue-600">85%</div>
+                                <div class="text-xs text-gray-500">Taux de paiement</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h2 class="text-lg font-semibold mb-4">Repas Servis (30 derniers jours)</h2>
+                        <div class="chart-container">
+                            <canvas id="mealsChart"></canvas>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <div class="text-2xl font-bold text-blue-600">1,245</div>
+                                <div class="text-xs text-gray-500">Aujourd'hui</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-purple-600">28,540</div>
+                                <div class="text-xs text-gray-500">Ce mois</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-green-600">+12%</div>
+                                <div class="text-xs text-gray-500">vs mois dernier</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Toggle sidebar
+        document.getElementById('toggleSidebar').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('collapsed');
+            document.querySelector('.main-content').classList.toggle('ml-64');
+            document.querySelector('.main-content').classList.toggle('ml-[70px]');
+        });
+
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Occupancy Chart
+            const occupancyCtx = document.getElementById('occupancyChart').getContext('2d');
+            const occupancyChart = new Chart(occupancyCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Occupées', 'Libres', 'En réparation'],
+                    datasets: [{
+                        data: [142, 58, 10],
+                        backgroundColor: [
+                            '#ef4444',
+                            '#22c55e',
+                            '#eab308'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Payment Chart
+            const paymentCtx = document.getElementById('paymentChart').getContext('2d');
+            const paymentChart = new Chart(paymentCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct'],
+                    datasets: [{
+                        label: 'Payés',
+                        data: [12000, 11500, 12500, 13000, 12200, 11800, 12500, 11000, 12800, 12450],
+                        backgroundColor: '#22c55e'
+                    }, {
+                        label: 'En retard',
+                        data: [3000, 2500, 2200, 1800, 2100, 2500, 2000, 2800, 2200, 2150],
+                        backgroundColor: '#ef4444'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: true,
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Meals Chart
+            const mealsCtx = document.getElementById('mealsChart').getContext('2d');
+            const mealsChart = new Chart(mealsCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 30}, (_, i) => (i + 1) + '/10'),
+                    datasets: [{
+                        label: 'Repas servis',
+                        data: [980, 1020, 1050, 1100, 950, 1000, 1150, 1200, 1250, 1100, 
+                               1050, 1000, 950, 900, 850, 800, 950, 1000, 1100, 1150, 
+                               1200, 1250, 1300, 1250, 1200, 1150, 1100, 1200, 1250, 1245],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
